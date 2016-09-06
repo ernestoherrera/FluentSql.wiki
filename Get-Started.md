@@ -12,23 +12,31 @@ For a more complex initialization example, please refer to the Bootstrap.cs file
 
 FluentSql provides the EntityStore class that helps with the simple quering tasks like asynchronous / synchronous gets. It also provides methods to get the query object to do more complex querying.
 
-`var store = new EntityStore(_dbConnection);
-`var customer = store.GetSingle<Customer>(c => c.Id == 1);
-`var employee = store.GetSingle<Employee>(e => e.UserName == "srogers");
+`var store = new EntityStore(_dbConnection);`
+
+`var customer = store.GetSingle<Customer>(c => c.Id == 1);`
+
+`var employee = store.GetSingle<Employee>(e => e.UserName == "srogers");`
+
 
 for more complex queries one can use the GetSelectQuery method:
 
 `var selectQuery = store.GetSelectQuery<Order>()`
+
                        `.JoinOn<Employee>((o, e) => e.Id == o.EmployeeId)`
+
                        `.OrderBy(o => o.OrderDate)`
+
                        `.OrderBy<Employee>(e => e.LastName);`
 
 Here is a transaction example:
 
 `using (var dbTran = _store.DbConnection.BeginTransaction())`
+
 `{`
 	`var selectQuery = _store.GetSelectQuery<Employee>()`
-							`.Where(e => e.Id == 25);`
+
+					`.Where(e => e.Id == 25);`
 
 	`var employees = _store.ExecuteQuery<Employee>(selectQuery, dbTran);`
 
@@ -39,7 +47,7 @@ Here is a transaction example:
 	`Xunit.Assert.NotNull(employee25);`
 
 	`var deleteQuery = _store.GetDeleteQuery<Employee>()`
-							`.Where(e => e.Id == 25);`
+					`.Where(e => e.Id == 25);`
 
 	`var iDeleted = _store.ExecuteScript(deleteQuery.ToSql(), deleteQuery.Parameters, dbTran, CommandType.Text);`
 
@@ -54,11 +62,16 @@ Here is a transaction example:
 	`var insertedEntity = insertedEntities.FirstOrDefault();`
 
 	`Xunit.Assert.NotNull(insertedEntity);`
+
 	`Xunit.Assert.IsType<Employee>(insertedEntity);`
+
 	`Xunit.Assert.True(insertedEntity.Id != 25);`
 
 	`dbTran.Commit();`
+
 `}`
 
+
+Please refer to the Test project for code samples.
 
 
