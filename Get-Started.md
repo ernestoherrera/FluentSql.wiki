@@ -12,9 +12,9 @@ For a more complex initialization example, please refer to the Bootstrap.cs file
 
 FluentSql provides the EntityStore class that helps with the simple quering tasks like asynchronous / synchronous gets. It also provides methods to get the query object to do more complex querying.
 
-`var store = new EntityStore(_dbConnection);`
-`var customer = store.GetSingle<Customer>(c => c.Id == 1);`
-`var employee = store.GetSingle<Employee>(e => e.UserName == "srogers");`
+`var store = new EntityStore(_dbConnection);
+`var customer = store.GetSingle<Customer>(c => c.Id == 1);
+`var employee = store.GetSingle<Employee>(e => e.UserName == "srogers");
 
 for more complex queries one can use the GetSelectQuery method:
 
