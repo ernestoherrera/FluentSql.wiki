@@ -21,19 +21,16 @@ FluentSql provides the EntityStore class that helps with the simple quering task
 
 for more complex queries one can use the GetSelectQuery method:
 
-`var selectQuery = store.GetSelectQuery<Order>()`
-
-                       `.JoinOn<Employee>((o, e) => e.Id == o.EmployeeId)`
-
-                       `.OrderBy(o => o.OrderDate)`
-
-                       `.OrderBy<Employee>(e => e.LastName);`
+     var selectQuery = store.GetSelectQuery<Order>()  
+                            .JoinOn<Employee>((o, e) => e.Id == o.EmployeeId)  
+                            .OrderBy(o => o.OrderDate)  
+                            .OrderBy<Employee>(e => e.LastName);  
 
 Here is a transaction example:
 
-`using (var dbTran = _store.DbConnection.BeginTransaction())`
+    `using (var dbTran = _store.DbConnection.BeginTransaction())`
 
-`{`
+    `{`  
 	`var selectQuery = _store.GetSelectQuery<Employee>()`
 
 					`.Where(e => e.Id == 25);`
@@ -69,7 +66,7 @@ Here is a transaction example:
 
 	`dbTran.Commit();`
 
-`}`
+    `}`
 
 
 Please refer to the Test project for code samples.
