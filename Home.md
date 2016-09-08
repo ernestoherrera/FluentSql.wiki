@@ -2,9 +2,15 @@
 
 FluentSql has a Dapper dependency, and it has been tested with Dapper versions 1.4 to 1.52.
 
-FluentSql reads the database(s) metadata, so it can produce the Sql queries without having to rely on model attributes. For this on system start up, FluentSql needs to be initialized. The easiest way to initialize FluentSql is by using the database connection object.
+FluentSql reads the database(s) metadata, so it can produce the Sql queries without having to rely on model attributes. On system start up, FluentSql needs to be initialized. The easiest way to initialize FluentSql is by using the database connection object.
 
-`var mapper = new EntityMapper(dbConnection);`
+    var mapper = new EntityMapper(dbConnecRtion);
+
+This line of code will do the following
+
+1. Read the database metadata that is specified in the connection object.
+2. Search the executing libraries for types that match the database table names.
+3. Cache this information in a dictionary for runtime use. 
 
 For a more complex initialization example, please refer to the Bootstrap.cs file in the test project.
 
