@@ -12,11 +12,9 @@ For a more complex initialization example, please refer to the Bootstrap.cs file
 
 FluentSql provides the EntityStore class that helps with the simple quering tasks like asynchronous / synchronous gets. It also provides methods to get the query object to do more complex querying.
 
-`var store = new EntityStore(_dbConnection);`
-
-`var customer = store.GetSingle<Customer>(c => c.Id == 1);`
-
-`var employee = store.GetSingle<Employee>(e => e.UserName == "srogers");`
+    var store = new EntityStore(_dbConnection);
+    var customer = store.GetSingle<Customer>(c => c.Id == 1);
+    var employee = store.GetSingle<Employee>(e => e.UserName == "srogers");
 
 
 for more complex queries one can use the GetSelectQuery method:
@@ -28,45 +26,40 @@ for more complex queries one can use the GetSelectQuery method:
 
 Here is a transaction example:
 
-    `using (var dbTran = _store.DbConnection.BeginTransaction())`
+            using (var dbTran = _store.DbConnection.BeginTransaction())
+            {
+                var selectQuery = _store.GetSelectQuery<Employee>()
+                                        .Where(e => e.Id == 25);
 
-    `{`  
-	`var selectQuery = _store.GetSelectQuery<Employee>()`
+                var employees = _store.ExecuteQuery<Employee>(selectQuery, dbTran);
 
-					`.Where(e => e.Id == 25);`
+                Xunit.Assert.NotNull(employees);
 
-	`var employees = _store.ExecuteQuery<Employee>(selectQuery, dbTran);`
+                var employee25 = employees.FirstOrDefault();
 
-	`Xunit.Assert.NotNull(employees);`
+                Xunit.Assert.NotNull(employee25);
 
-	`var employee25 = employees.FirstOrDefault();`
+                var deleteQuery = _store.GetDeleteQuery<Employee>()
+                                        .Where(e => e.Id == 25);
 
-	`Xunit.Assert.NotNull(employee25);`
+                var iDeleted = _store.ExecuteScript(deleteQuery.ToSql(), deleteQuery.Parameters, dbTran, CommandType.Text);
 
-	`var deleteQuery = _store.GetDeleteQuery<Employee>()`
-					`.Where(e => e.Id == 25);`
+                Xunit.Assert.True((int)iDeleted == 1);
 
-	`var iDeleted = _store.ExecuteScript(deleteQuery.ToSql(), deleteQuery.Parameters, dbTran, CommandType.Text);`
+                var insertQuery = _store.GetInsertQuery<Employee>(employee25);
 
-	`Xunit.Assert.True((int)iDeleted == 1);`
+                var insertedEntities = _store.ExecuteQuery<Employee>(insertQuery, dbTran);
 
-	`var insertQuery = _store.GetInsertQuery<Employee>(employee25);`
+                Xunit.Assert.NotNull(insertedEntities);
 
-	`var insertedEntities = _store.ExecuteQuery<Employee>(insertQuery, dbTran);`
+                var insertedEntity = insertedEntities.FirstOrDefault();
 
-	`Xunit.Assert.NotNull(insertedEntities);`
+                Xunit.Assert.NotNull(insertedEntity);
+                Xunit.Assert.IsType<Employee>(insertedEntity);
+                Xunit.Assert.True(insertedEntity.Id != 25);
 
-	`var insertedEntity = insertedEntities.FirstOrDefault();`
-
-	`Xunit.Assert.NotNull(insertedEntity);`
-
-	`Xunit.Assert.IsType<Employee>(insertedEntity);`
-
-	`Xunit.Assert.True(insertedEntity.Id != 25);`
-
-	`dbTran.Commit();`
-
-    `}`
+                dbTran.Commit();
+            }
 
 
 Please refer to the Test project for code samples.
