@@ -8,9 +8,9 @@ FluentSql reads the database(s) metadata, so it can produce the Sql queries with
 
 This line of code will do the following
 
-1. Read the database metadata that is specified in the connection object.
-2. Search the executing libraries for types that match the database table names.
-3. Cache this information in a dictionary for runtime use. 
+1. Read the database metadata that is specified in the connection object. FluentSql collects information about every single column of every table.
+2. Search the executing libraries for types that match the database table names. A preferred method, is to provide the assembly where the Models that correspond to the database tables.
+3. FluentSql puts the above information in a dictionary for runtime use. 
 
 For a more complex initialization example, please refer to the Bootstrap.cs file in the test project.
 
