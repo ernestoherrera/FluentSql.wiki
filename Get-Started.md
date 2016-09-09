@@ -1,6 +1,6 @@
 **Welcome to the FluentSql wiki!**
 
-FluentSql has a Dapper dependency, and it has been tested with Dapper versions 1.4 to 1.52.
+FluentSql has a Dapper dependency, and it has been tested with Dapper versions 1.4 to 1.52. You will need a reference to Dapper in your project.
 
 FluentSql reads the database(s) metadata, so it can produce the Sql queries without having to rely on model attributes. On system start up, FluentSql needs to be initialized. The easiest way to initialize FluentSql is by using the database connection object.
 
@@ -12,6 +12,20 @@ This line of code will do the following
 2. Search the executing libraries for types that match the database table names. A preferred method, is to provide the assembly where the Models that correspond to the database tables.
 3. FluentSql puts the above information in a dictionary for runtime use. 
 
+While there are other EntityMapper constructors, the following is the constructor with all the available options:
+
+     public EntityMapper(IDbConnection dbConnection, IEnumerable<Database> targetDatabases, 
+                         Assembly[] assembliesOfModelTypes = null, IDatabaseMapper defaultDatabaseMapper = null, 
+                         Action onPostEntityMapping = null, ISqlGenerator sqlGenerator = null)
+
+1. dbConnection object.
+2. IEnumerable<Database> targetDatabases :If your project has more than one database, you can use the Database object in FluentSql.DatabaseMappers.Common to describe the databases. The NameSpace field is optional, but it is useful when there are two types with the same name.
+3. Assembly[] assembliesOfModelTypes: Assemblies where the model classes are located. These classes are matched with the table names. 
+4. IDatabaseMapper defaultDatabaseMapper: Currently FluentSql only supports Sql server syntax. So this defaults to SqlServerDatabaseMapper. In the future, one will be able to select from other providers such Postgres, MySql and others.
+5. Action onPostEntityMapping: By providing an action one can adjust or customize the Entity mapping. The EntityMapper class exposes the Entities dictionary property that is used at runtime to create the Sql statements.
+6. ISqlGenerator sqlGenerator: Currently FluentSql only supports Sql server syntax. So this defaults to SqlServerSqlGenerator.
+
+ 
 For a more complex initialization example, please refer to the Bootstrap.cs file in the test project.
 
 **Coding**
