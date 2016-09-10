@@ -1,4 +1,4 @@
-# Welcome to the FluentSql wiki!
+## Welcome to the FluentSql wiki!
 
 FluentSql was designed with the goal of writing Sql like statements using C#. Therefore, if you know how to write your sql statements, then you will be able to write them in C# with no problem. For instance, take a look at a two join query:
 
