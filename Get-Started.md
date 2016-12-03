@@ -47,6 +47,7 @@ The GetByKey method accepts a dynamic type. One can pass an entity, number, or a
     var employee1 = store.GetByKey<Employee>(new { Id = 1 });
     var employee2 = store.GetByKey<Employee>(new Employee { Id = 1, FirstName = "Steve", LastName = "Rogers" });
     var employee3 = store.GetByKey<Employee>(SteveEmployeeId);
+    var order1 = store.GetByKey<Order>(new { Id = 3 });
 
 ## Asynchronous methods
 
@@ -54,14 +55,35 @@ The GetByKey method accepts a dynamic type. One can pass an entity, number, or a
     var store = new EntityStore(_dbConnection);
 
     var employee = await store.GetSingleAsync<Employee>(u => u.Username == loginRequest.Username);
+    var employee1 = await entityStore.GetByKeyAsync<Employee>(new { Id = 1 });
 
+## Complex Queries
 
-for more complex queries one can use the GetSelectQuery method:
+For more complex queries one can use the GetSelectQuery, GetUpdateQuery, GetDeleteQuery methods:
 
      var selectQuery = store.GetSelectQuery<Order>()  
                             .JoinOn<Employee>((o, e) => e.Id == o.EmployeeId)  
                             .OrderBy(o => o.OrderDate)  
                             .OrderBy<Employee>(e => e.LastName);  
+
+     var orderEmployeeSet = store.ExecuteQuery<Order, Employee>(selectQuery);
+
+     var updateQuery = store.GetUpdateQuery<Employee>()
+                             .Set( new { Birthdate = DateTime.Now.AddYears(-27)})
+                             .Where(e => e.State == "TX");
+
+     var iUpdatedRecords = store.ExecuteScalar(updateQuery);
+
+
+     var deleteQuery = _store.GetDeleteQuery<OrderDetail>()
+                              .JoinOn<Order>((od, o) => od.OrderId == o.Id)
+                              .JoinOn<Order, Employee>((o, e) => o.EmployeeId == e.Id)
+                              .Where<OrderDetail, Order, Employee>((od, o, e) => e.Username == "SRogers" &&
+                                                                   od.UnitPrice == 45.99M);
+
+     var iModifiedRecords = _store.ExecuteScalar(deleteQuery);
+
+
 
 Here is a transaction example:
 
