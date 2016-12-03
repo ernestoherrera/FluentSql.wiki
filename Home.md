@@ -13,4 +13,4 @@ FluentSql was also designed to save coding time by relying on the database schem
 
 After mapping the database, it searches for the model types and matches the table names with the model type names. it uses the PluralizationService to help with the name matching. This information is cached in a Dictionary<Type, EntityMap>, and it is used at runtime to create the appropriate Sql statements. This Dictionary is exposed via the static class EntityMapper.Entities
 
-One works with FluentSql via the EntityStore class. It provides all the CRUD operations. Please refer to the test project to see the different examples.
+Working with FluentSql is accomplished via the EntityStore class. It provides all the CRUD operations, sql statement creation, and store procedure execution. Please refer to the test project to see the different examples.
