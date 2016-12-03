@@ -1,4 +1,4 @@
-**Welcome to the FluentSql wiki!**
+# Welcome to the FluentSql wiki!
 
 FluentSql has a Dapper dependency, and it has been tested with Dapper versions 1.4 to 1.52. You will need a reference to Dapper in your project.
 
@@ -10,7 +10,9 @@ This line of code will do the following
 
 1. Read the database metadata that is specified in the connection object. FluentSql collects information about every single column of every table.
 2. Search the executing libraries for types that match the database table names. A preferred method, is to provide the assembly where the Models that correspond to the database tables.
-3. FluentSql puts the above information in a dictionary for runtime use. 
+3. FluentSql puts the above information in a dictionary for runtime use: 
+
+            Dictionary<Type, EntityMap> EntityMapper.Entities
 
 While there are other EntityMapper constructors, the following is the constructor with all the available options:
 
@@ -28,13 +30,30 @@ While there are other EntityMapper constructors, the following is the constructo
  
 For a more complex initialization example, please refer to the Bootstrap.cs file in the test project.
 
-**Coding**
+# Coding
 
 FluentSql provides the EntityStore class that helps with the simple quering tasks like asynchronous / synchronous gets. It also provides methods to get the query object to do more complex querying.
 
+## Synchronous methods
+
     var store = new EntityStore(_dbConnection);
     var customer = store.GetSingle<Customer>(c => c.Id == 1);
-    var employee = store.GetSingle<Employee>(e => e.UserName == "srogers");
+    var employee = store.GetSingle<Employee>(e => e.UserName == "srogers" && e.Id == 1);
+
+The GetByKey method accepts a dynamic type. One can pass an entity, number, or an anonymous type where the method looks to query the database by the table key.
+
+    var SteveEmployeeId = 1;
+    var employee = store.GetByKey<Employee>(1);
+    var employee1 = store.GetByKey<Employee>(new { Id = 1 });
+    var employee2 = store.GetByKey<Employee>(new Employee { Id = 1, FirstName = "Steve", LastName = "Rogers" });
+    var employee3 = store.GetByKey<Employee>(SteveEmployeeId);
+
+## Asynchronous methods
+
+    var loginRequest = new LoginRequest { Username = "SRogers" };
+    var store = new EntityStore(_dbConnection);
+
+    var employee = await store.GetSingleAsync<Employee>(u => u.Username == loginRequest.Username);
 
 
 for more complex queries one can use the GetSelectQuery method:
