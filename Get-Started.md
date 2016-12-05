@@ -38,11 +38,11 @@ Furthermore, the EntityMap class has a public property that describes each field
 
     public List<PropertyMap> Properties { get; internal set; }
 
-This information can be useful to validate data such as strings lengths and default values.
+This information can be useful to validate data such as string lengths and fields that must have a value.
 
 # Coding
 
-FluentSql provides the EntityStore class that helps with the simple quering tasks like asynchronous / synchronous gets. It also provides methods to get the query object to do more complex querying.
+FluentSql provides the EntityStore class that helps with the simple querying tasks like asynchronous / synchronous gets. It also provides methods to get the query object to do more complex querying.
 
 ## Synchronous methods
 
