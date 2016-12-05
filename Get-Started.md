@@ -10,9 +10,7 @@ This line of code will do the following
 
 1. Read the database metadata that is specified in the connection object. FluentSql collects information about every single column of every table.
 2. Search the executing libraries for types that match the database table names. A preferred method, is to provide the assembly where the Models that correspond to the database tables.
-3. FluentSql puts the above information in a dictionary for runtime use: 
-
-            Dictionary<Type, EntityMap> EntityMapper.Entities
+3. FluentSql puts the above information in a public static dictionary for runtime use.
 
 While there are other EntityMapper constructors, the following is the constructor with all the available options:
 
@@ -21,7 +19,7 @@ While there are other EntityMapper constructors, the following is the constructo
                          Action onPostEntityMapping = null, ISqlGenerator sqlGenerator = null)
 
 1. dbConnection object.
-2. IEnumerable<Database> targetDatabases :If your project has more than one database, you can use the Database object in FluentSql.DatabaseMappers.Common to describe the databases. The NameSpace field is optional, but it is useful when there are two types with the same name.
+2. IEnumerable\<Database\> targetDatabases :If your project has more than one database, you can use the Database object in FluentSql.DatabaseMappers.Common to describe the databases. The NameSpace field is optional, but it is useful when there are two types with the same name.
 3. Assembly[] assembliesOfModelTypes: Assemblies where the model classes are located. These classes are matched with the table names. 
 4. IDatabaseMapper defaultDatabaseMapper: Currently FluentSql only supports Sql server syntax. So this defaults to SqlServerDatabaseMapper. In the future, one will be able to select from other providers such Postgres, MySql and others.
 5. Action onPostEntityMapping: By providing an action one can adjust or customize the Entity mapping. The EntityMapper class exposes the Entities dictionary property that is used at runtime to create the Sql statements.
@@ -29,6 +27,18 @@ While there are other EntityMapper constructors, the following is the constructo
 
  
 For a more complex initialization example, please refer to the Bootstrap.cs file in the test project.
+
+# Concurrent Dictionary
+
+After FluentSql reads the database(s) structure, it will load a concurrent dictionary with this information. The end result is that the database(s) description is available at runtime. This means that we do not need to add attributes to our models because that information is available from the EntityMapper class as a static property:
+
+    public static ConcurrentDictionary<Type, EntityMap> Entities 
+
+Furthermore, the EntityMap class has a public property that describes each field in the database table.
+
+    public List<PropertyMap> Properties { get; internal set; }
+
+This information can be useful to validate data such as strings lengths and default values.
 
 # Coding
 
