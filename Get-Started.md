@@ -66,11 +66,22 @@ The GetByKey method accepts a dynamic type. One can pass an entity, number, or a
 
     var employee = await store.GetSingleAsync<Employee>(u => u.Username == loginRequest.Username);
     var employee1 = await entityStore.GetByKeyAsync<Employee>(new { Id = 1 });
+    
+    \\ UpdateByKey example
+    var employee20 = await _store.GetSingleAsync<Employee>(e => e.Id == 20);
+ 
+    employee20.FirstName = "Bucky";
+    employee20.LastName = "Barnes";
+    employee20.Address = "2020 University Ave";
+    employee20.City = "Gainesville";
+
+    var i = await _store.UpdateByKeyAsync<Employee>(employee20);
 
 ## Complex Queries
 
-For more complex queries one can use the GetSelectQuery, GetUpdateQuery, GetDeleteQuery methods:
-
+For more complex queries one can use the GetSelectQuery, GetUpdateQuery, GetDeleteQuery methods. It takes two lines or code. The first line to declare the query, and the second line to execute the query.
+     
+     // Select query
      var selectQuery = store.GetSelectQuery<Order>()  
                             .JoinOn<Employee>((o, e) => e.Id == o.EmployeeId)  
                             .OrderBy(o => o.OrderDate)  
@@ -78,13 +89,14 @@ For more complex queries one can use the GetSelectQuery, GetUpdateQuery, GetDele
 
      var orderEmployeeSet = store.ExecuteQuery<Order, Employee>(selectQuery);
 
+     // Update query
      var updateQuery = store.GetUpdateQuery<Employee>()
                              .Set( new { Birthdate = DateTime.Now.AddYears(-27)})
                              .Where(e => e.State == "TX");
 
      var iUpdatedRecords = store.ExecuteScalar(updateQuery);
 
-
+     // Delete query
      var deleteQuery = _store.GetDeleteQuery<OrderDetail>()
                               .JoinOn<Order>((od, o) => od.OrderId == o.Id)
                               .JoinOn<Order, Employee>((o, e) => o.EmployeeId == e.Id)
