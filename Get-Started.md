@@ -79,7 +79,7 @@ The GetByKey method accepts a dynamic type. One can pass an entity, number, or a
 
 ## Complex Queries
 
-For more complex queries one can use the GetSelectQuery, GetUpdateQuery, GetDeleteQuery methods. It takes two lines or code. The first line to declare the query, and the second line to execute the query.
+For more complex queries one can use the GetSelectQuery, GetUpdateQuery, GetDeleteQuery methods. It takes two lines of code. The first line to declare the query, and the second line to execute the query.
      
      // Select query
      var selectQuery = store.GetSelectQuery<Order>()  
