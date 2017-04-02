@@ -1,0 +1,1 @@
+Starting with version 1.1.0 of FluentSql DateAdd and DatePart Sql functions are available for usage in the Where clause.
