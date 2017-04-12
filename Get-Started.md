@@ -44,7 +44,7 @@ This information can be useful to validate data such as string lengths and field
 
 FluentSql provides the EntityStore class that helps with the simple querying tasks like asynchronous / synchronous gets. It also provides methods to get the query object to do more complex querying.
 
-##CRUD Operations
+## CRUD Operations
 
 The following examples show only the operating statements where the connection and store objects are thought to be created before hand. These are normally private class members:
 
