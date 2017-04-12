@@ -53,7 +53,7 @@ The following examples show only the operating statements where the connection a
     EntityStore _store = new EntityStore(_dbConnection);
     
 
-###Insert statement:
+##Insert statement:
 
     
     var employee = new Employee { FirstName = "Grant", LastName = "Rogers" };
@@ -100,7 +100,7 @@ One can also use the InsertMany method:
     var newCustomers = store.InsertMany(customers);
 
 
-###Update statement:
+##Update statement:
 
 One can use the UpdateByKey method of the EntityStore class to update an entity:
 
@@ -131,7 +131,7 @@ If updating more than one Entity with multiple joins, using the GetUpdateQuery m
 
     var iModifiedRecords = _store.ExecuteScalar(updateQuery);
 
-###Delete statement:
+##Delete statement:
 
 One can use the DeleteByKey method of the EntityStore class to delete an entity:
 
