@@ -44,6 +44,113 @@ This information can be useful to validate data such as string lengths and field
 
 FluentSql provides the EntityStore class that helps with the simple querying tasks like asynchronous / synchronous gets. It also provides methods to get the query object to do more complex querying.
 
+##CRUD Operations
+
+The following examples show only the operating statements where the connection and store objects are thought to be created before hand. These are normally private class members:
+
+    DbConnection _dbConnection = new DbConnectionTest(connectionString);
+
+    EntityStore _store = new EntityStore(_dbConnection);
+    
+
+###Insert statement:
+
+    
+    var employee = new Employee { FirstName = "Grant", LastName = "Rogers" };
+
+    employee = _store.Insert(employee);
+
+The Id field of the Employee entity is a numeric key field (please refer to the test project). After the insert statement, FluentSql returns a new Entity and its Id field has the key value.
+In addition, any entity property that maps to a column in the database which has a default constraint AND is left null, FluentSql brings in the default value from the database. This is particularly helpful for the datetime fields like the following in the Employee Model:
+
+    public DateTime? Created { get; set; }
+
+Consequently, the resulting Employee entity from the example above, will have the Created property set to the current date since the default constraint in the database is to set it to the current date.
+
+One can also use the InsertMany method:
+
+    var customers = new List<Customer>
+    {
+        new Customer
+        {
+            CompanyName = "SHIELD",
+            ContactName = "James Buchanan",
+            Address = "3037 La Follette Circle",
+            City = "Santa Clara",
+            Region = "CA"
+        },
+        new Customer
+        {
+            CompanyName = "Stark Enterprises",
+            ContactName = "Colonel Chester Phillips",
+            Address = "905 Sunnyside Terrace",
+            City = "Spokane",
+            Region = "WA"
+        },
+        new Customer
+        {
+            CompanyName = "Marvel",
+            ContactName = "Private Lorraine",
+            Address = "69232 Ramsey Park",
+            City = "Sacramento",
+            Region = "CA"
+        }
+    };
+
+    var newCustomers = store.InsertMany(customers);
+
+
+###Update statement:
+
+One can use the UpdateByKey method of the EntityStore class to update an entity:
+
+    var employee7 = _store.GetSingle<Employee>(e => e.Id == 7);
+
+    employee7.FirstName = "Timothy";
+    employee7.LastName = "Dugan";
+    employee7.Address = "100 Fletcher Drive";
+    employee7.City = "Gainesville";
+
+    var i = _store.UpdateByKey(employee7);
+
+If updating more than one Entity, using the GetUpdateQuery method of the EntityStore class:
+
+    var updateQuery = _store.GetUpdateQuery<Employee>()
+                        .Set( new { Birthdate = DateTime.Now.AddYears(-27)})
+                        .Where(e => e.State == "TX");
+
+    var iModifiedRecords = _store.ExecuteScalar(updateQuery);
+
+If updating more than one Entity with multiple joins, using the GetUpdateQuery method of the EntityStore in the following way:
+
+    var updateQuery = _store.GetUpdateQuery<OrderDetail>()
+                                .Set(new { Discount = 0.05 })
+                                .JoinOn<Order>((od, o) => od.OrderId == o.Id)
+                                .JoinOn<Order, Employee>((o, e) => o.EmployeeId == e.Id)
+                                .Where<OrderDetail, Employee>((od, e) => od.Quantity >= 50 && e.LastName == "Rogers");
+
+    var iModifiedRecords = _store.ExecuteScalar(updateQuery);
+
+###Delete statement:
+
+One can use the DeleteByKey method of the EntityStore class to delete an entity:
+
+    var employee21 = _store.GetSingle<Employee>(e => e.Id == 21);   
+
+    var iDeleted = _store.DeleteByKey<Employee>(employee21);
+
+If deleting more than one Entity, using the GetDeleteQuery method of the EntityStore class:
+
+    var deleteQuery = _store.GetDeleteQuery<OrderDetail>()
+                                .JoinOn<Order>((od, o) => od.OrderId == o.Id)
+                                .JoinOn<Order, Employee>((o, e) => o.EmployeeId == e.Id)
+                                .Where<OrderDetail, Order, Employee>((od, o, e) => e.Username == "SRogers" && od.UnitPrice == 45.99M);
+
+    var iModifiedRecords = _store.ExecuteScalar(deleteQuery);
+
+
+
+
 ## Synchronous methods
 
     var store = new EntityStore(_dbConnection);
